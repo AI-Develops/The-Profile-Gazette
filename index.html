@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Profile Gazette</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=IM+Fell+English:ital@0;1&family=Special+Elite&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <style>
+    :root {
+      --ink: #1a1208;
+      --paper: #f5ead6;
+      --paper-dark: #e8d5b0;
+      --paper-darker: #d4bc8a;
+      --accent: #8b2500;
+      --accent-light: #c0392b;
+      --rule: #2a1a05;
+      --muted: #5c4a2a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: #2a1a05;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(0,0,0,0.08) 31px, rgba(0,0,0,0.08) 32px),
+        repeating-linear-gradient(90deg, transparent, transparent 31px, rgba(0,0,0,0.03) 31px, rgba(0,0,0,0.03) 32px);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 60px;
+      font-family: 'IM Fell English', serif;
+      color: var(--ink);
+    }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.5;
+    }
+
+    .newspaper {
+      width: 100%;
+      max-width: 860px;
+      background: var(--paper);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeBlend in='SourceGraphic' mode='multiply'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='0.08'/%3E%3C/svg%3E");
+      border: 2px solid var(--rule);
+      box-shadow: 4px 4px 0 var(--rule), 8px 8px 0 rgba(0,0,0,0.3), 0 0 40px rgba(0,0,0,0.6);
+      position: relative;
+    }
+
+    /* Aged paper edges */
+    .newspaper::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at top left, rgba(180,130,50,0.12) 0%, transparent 60%),
+                  radial-gradient(ellipse at bottom right, rgba(100,60,10,0.15) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* ─── MASTHEAD ─── */
+    .masthead {
+      padding: 16px 24px 0;
+      border-bottom: 3px double var(--rule);
+    }
+
+    .masthead-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-family: 'Special Elite', cursive;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--paper-darker);
+      margin-bottom: 8px;
+    }
+
+    .pub-date { text-transform: uppercase; }
+
+    .masthead-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 7vw, 72px);
+      font-weight: 900;
+      text-align: center;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+      padding: 8px 0;
+    }
+
+    .masthead-subtitle {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--paper-darker);
+      border-bottom: 1px solid var(--paper-darker);
+      padding: 6px 0;
+      margin-top: 6px;
+      letter-spacing: 0.05em;
+    }
+
+    .ornament { color: var(--accent); margin: 0 8px; }
+
+    /* ─── SEARCH BAR ─── */
+    .search-section {
+      padding: 14px 24px;
+      border-bottom: 2px solid var(--rule);
+      background: var(--paper-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-label {
+      font-family: 'Special Elite', cursive;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .search-wrapper {
+      flex: 1;
+      display: flex;
+      border: 1.5px solid var(--rule);
+      background: var(--paper);
+      overflow: hidden;
+    }
+
+    .search-wrapper input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 8px 12px;
+      font-family: 'Special Elite', cursive;
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+      letter-spacing: 0.05em;
+    }
+
+    .search-wrapper input::placeholder { color: var(--paper-darker); }
+
+    .search-btn {
+      background: var(--accent);
+      border: none;
+      padding: 8px 14px;
+      cursor: pointer;
+      color: var(--paper);
+      display: flex;
+      align-items: center;
+      transition: background 0.2s;
+    }
+
+    .search-btn:hover { background: var(--accent-light); }
+
+    /* ─── LOADING / ERROR ─── */
+    .status-bar {
+      text-align: center;
+      padding: 40px 24px;
+      font-family: 'Special Elite', cursive;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: none;
+    }
+    .status-bar.visible { display: block; }
+    .status-bar.error { color: var(--accent); }
+
+    /* ─── MAIN CONTENT ─── */
+    #profile-content { display: none; }
+    #profile-content.visible { display: block; }
+
+    /* ─── PROFILE HEADER ─── */
+    .profile-header {
+      padding: 24px 28px;
+      border-bottom: 2px solid var(--rule);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .avatar-frame {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      flex-shrink: 0;
+    }
+
+    .avatar-frame::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border: 2px solid var(--rule);
+    }
+
+    .avatar-frame::after {
+      content: '';
+      position: absolute;
+      inset: -7px;
+      border: 1px solid var(--paper-darker);
+    }
+
+    .avatar-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: sepia(50%) contrast(0.9);
+    }
+
+    .avatar-placeholder {
+      width: 100%;
+      height: 100%;
+      background: var(--paper-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+    }
+
+    .profile-info {}
+
+    .profile-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .profile-title {
+      font-family: 'Special Elite', cursive;
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 4px 0 10px;
+    }
+
+    .profile-rule {
+      height: 1px;
+      background: linear-gradient(to right, var(--rule), transparent);
+      margin: 10px 0;
+    }
+
+    .profile-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: 'Special Elite', cursive;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      letter-spacing: 0.05em;
+    }
+
+    .meta-item i { color: var(--accent); }
+
+    .profile-bio {
+      margin-top: 12px;
+      font-style: italic;
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--ink);
+    }
+
+    /* ─── COLUMNS ─── */
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr;
+      gap: 0;
+    }
+
+    .col-divider {
+      background: linear-gradient(to bottom, var(--rule) 80%, transparent);
+      margin: 16px 0;
+    }
+
+    .column { padding: 20px 24px; }
+
+    /* ─── SECTION ─── */
+    .section { margin-bottom: 24px; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--rule);
+    }
+
+    /* ─── SKILLS ─── */
+    .skills-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .skill-tag {
+      font-family: 'Special Elite', cursive;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: 1px solid var(--rule);
+      padding: 3px 8px;
+      color: var(--ink);
+      background: var(--paper-dark);
+    }
+
+    /* ─── ABOUT ─── */
+    .about-text {
+      font-size: 13px;
+      line-height: 1.8;
+      font-style: italic;
+      color: var(--ink);
+    }
+
+    /* ─── EXPERIENCES / EDUCATION ─── */
+    .entry { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px dashed var(--paper-darker); }
+    .entry:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+    .entry-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .entry-sub {
+      font-family: 'Special Elite', cursive;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin: 2px 0;
+    }
+
+    .entry-dates {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'Special Elite', cursive;
+      letter-spacing: 0.05em;
+      margin-bottom: 5px;
+    }
+
+    .entry-desc {
+      font-size: 12px;
+      line-height: 1.6;
+      font-style: italic;
+      color: var(--ink);
+    }
+
+    /* ─── PROJECTS ─── */
+    .project-card {
+      border: 1px solid var(--paper-darker);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .project-card:last-child { margin-bottom: 0; }
+
+    .project-img {
+      width: 100%;
+      height: 80px;
+      object-fit: cover;
+      display: block;
+      filter: sepia(60%) contrast(0.85);
+      border-bottom: 1px solid var(--paper-darker);
+    }
+
+    .project-body { padding: 10px 12px; }
+
+    .project-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .project-desc {
+      font-size: 11px;
+      line-height: 1.6;
+      font-style: italic;
+      color: var(--muted);
+      margin: 4px 0;
+    }
+
+    .project-link {
+      font-family: 'Special Elite', cursive;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .project-link:hover { text-decoration: underline; }
+
+    /* ─── FULL-WIDTH SECTION (socials) ─── */
+    .full-section {
+      padding: 16px 28px;
+      border-top: 2px solid var(--rule);
+      background: var(--paper-dark);
+    }
+
+    .socials-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .social-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Special Elite', cursive;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      text-decoration: none;
+      border: 1px solid var(--paper-darker);
+      padding: 5px 10px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .social-item:hover {
+      background: var(--accent);
+      color: var(--paper);
+      border-color: var(--accent);
+    }
+
+    .social-item:hover i { color: var(--paper) !important; }
+
+    .social-icon { color: var(--accent); }
+
+    /* ─── FOOTER ─── */
+    .footer {
+      padding: 12px 24px;
+      border-top: 3px double var(--rule);
+      text-align: center;
+      font-family: 'Special Elite', cursive;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* ─── DECORATIVE DIVIDERS ─── */
+    .ornament-row {
+      text-align: center;
+      font-size: 18px;
+      color: var(--accent);
+      letter-spacing: 0.3em;
+      padding: 4px 0;
+      border-top: 1px solid var(--paper-darker);
+      border-bottom: 1px solid var(--paper-darker);
+      margin: 0;
+      background: var(--paper-dark);
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .columns { grid-template-columns: 1fr; }
+      .col-divider { height: 1px; width: auto; margin: 0 20px; }
+      .profile-header { grid-template-columns: 1fr; }
+      .avatar-frame { width: 80px; height: 80px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="newspaper">
+
+  <!-- MASTHEAD -->
+  <div class="masthead">
+    <div class="masthead-top">
+      <span class="pub-date" id="pub-date"></span>
+      <span>Est. MMXXV &bull; Vol. I</span>
+      <span>One Penny</span>
+    </div>
+    <div class="masthead-title">The Profile Gazette</div>
+    <div class="masthead-subtitle">
+      <span class="ornament">✦</span>
+      All The Developer News That's Fit To Print
+      <span class="ornament">✦</span>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-section">
+    <span class="search-label">Enquire after:</span>
+    <div class="search-wrapper">
+      <input type="text" id="username-input" placeholder="Enter a username…" value="demo" />
+      <button class="search-btn" onclick="fetchProfile()" title="Search">
+        <i data-lucide="search" width="16" height="16"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- STATUS -->
+  <div class="status-bar" id="status-bar">Loading the latest intelligence…</div>
+
+  <!-- PROFILE -->
+  <div id="profile-content">
+
+    <!-- PROFILE HEADER -->
+    <div class="profile-header">
+      <div class="avatar-frame">
+        <img id="avatar-img" src="" alt="Portrait" onerror="this.style.display='none'; document.getElementById('avatar-placeholder').style.display='flex';" />
+        <div class="avatar-placeholder" id="avatar-placeholder" style="display:none">
+          <i data-lucide="user" width="40" height="40"></i>
+        </div>
+      </div>
+      <div class="profile-info">
+        <div class="profile-name" id="profile-name"></div>
+        <div class="profile-title" id="profile-title"></div>
+        <div class="profile-rule"></div>
+        <div class="profile-meta" id="profile-meta"></div>
+        <div class="profile-bio" id="profile-bio"></div>
+      </div>
+    </div>
+
+    <div class="ornament-row">✦ &nbsp; ✦ &nbsp; ✦</div>
+
+    <!-- TWO COLUMNS -->
+    <div class="columns">
+      <!-- LEFT COLUMN -->
+      <div class="column">
+        <!-- About -->
+        <div class="section" id="section-about" style="display:none">
+          <div class="section-head">
+            <span class="section-title">About</span>
+            <div class="section-line"></div>
+          </div>
+          <p class="about-text" id="about-text"></p>
+        </div>
+
+        <!-- Skills -->
+        <div class="section" id="section-skills" style="display:none">
+          <div class="section-head">
+            <span class="section-title">Skills &amp; Craft</span>
+            <div class="section-line"></div>
+          </div>
+          <div class="skills-list" id="skills-list"></div>
+        </div>
+
+        <!-- Projects -->
+        <div class="section" id="section-projects" style="display:none">
+          <div class="section-head">
+            <span class="section-title">Notable Works</span>
+            <div class="section-line"></div>
+          </div>
+          <div id="projects-list"></div>
+        </div>
+      </div>
+
+      <div class="col-divider"></div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="column">
+        <!-- Experience -->
+        <div class="section" id="section-exp" style="display:none">
+          <div class="section-head">
+            <span class="section-title">Employment Record</span>
+            <div class="section-line"></div>
+          </div>
+          <div id="exp-list"></div>
+        </div>
+
+        <!-- Education -->
+        <div class="section" id="section-edu" style="display:none">
+          <div class="section-head">
+            <span class="section-title">Academic Formation</span>
+            <div class="section-line"></div>
+          </div>
+          <div id="edu-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SOCIALS -->
+    <div class="full-section" id="section-socials" style="display:none">
+      <div class="section-head">
+        <span class="section-title">Telegraphic Addresses</span>
+        <div class="section-line"></div>
+      </div>
+      <div class="socials-grid" id="socials-grid"></div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      <span id="api-count-label"></span>
+      Printed by The Profile Gazette Press &bull; getmy.name
+    </div>
+
+  </div><!-- /profile-content -->
+
+</div><!-- /newspaper -->
+
+<script>
+  lucide.createIcons();
+
+  // Set date
+  const now = new Date();
+  document.getElementById('pub-date').textContent = now.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+  function formatDate(d) {
+    if (!d) return '?';
+    const dt = new Date(d);
+    return dt.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+  }
+
+  async function fetchProfile() {
+    const username = document.getElementById('username-input').value.trim();
+    if (!username) return;
+
+    const statusBar = document.getElementById('status-bar');
+    const content = document.getElementById('profile-content');
+
+    statusBar.textContent = 'Gathering intelligence on ' + username + '…';
+    statusBar.className = 'status-bar visible';
+    content.className = 'profile-content';
+
+    try {
+      const res = await fetch(`https://getmy.name/api/v1/profile/${encodeURIComponent(username)}`);
+      if (!res.ok) throw new Error(`No correspondent found (HTTP ${res.status})`);
+      const d = await res.json();
+      renderProfile(d);
+      statusBar.className = 'status-bar';
+      content.className = 'profile-content visible';
+      lucide.createIcons();
+    } catch(e) {
+      statusBar.textContent = '⚠ ' + e.message;
+      statusBar.className = 'status-bar visible error';
+    }
+  }
+
+  function renderProfile(d) {
+    // Avatar
+    if (d.avatar_url) {
+      document.getElementById('avatar-img').src = d.avatar_url;
+      document.getElementById('avatar-img').style.display = 'block';
+      document.getElementById('avatar-placeholder').style.display = 'none';
+    } else {
+      document.getElementById('avatar-img').style.display = 'none';
+      document.getElementById('avatar-placeholder').style.display = 'flex';
+    }
+
+    document.getElementById('profile-name').textContent = d.name || d.username || '';
+    document.getElementById('profile-title').textContent = d.title || '';
+    document.getElementById('profile-bio').textContent = d.bio || '';
+
+    // Meta
+    const meta = document.getElementById('profile-meta');
+    meta.innerHTML = '';
+    if (d.location) meta.innerHTML += `<span class="meta-item"><i data-lucide="map-pin" width="12" height="12"></i>${d.location}</span>`;
+    if (d.email) meta.innerHTML += `<span class="meta-item"><i data-lucide="mail" width="12" height="12"></i>${d.email}</span>`;
+    if (d.pronouns) meta.innerHTML += `<span class="meta-item"><i data-lucide="user-round" width="12" height="12"></i>${d.pronouns}</span>`;
+
+    // About
+    if (d.about_me) {
+      document.getElementById('about-text').textContent = d.about_me;
+      document.getElementById('section-about').style.display = '';
+    }
+
+    // Skills
+    const skillsList = document.getElementById('skills-list');
+    skillsList.innerHTML = '';
+    if (d.skills && d.skills.length) {
+      d.skills.forEach(s => {
+        const tag = document.createElement('span');
+        tag.className = 'skill-tag';
+        tag.textContent = s;
+        skillsList.appendChild(tag);
+      });
+      document.getElementById('section-skills').style.display = '';
+    }
+
+    // Projects
+    const projList = document.getElementById('projects-list');
+    projList.innerHTML = '';
+    if (d.projects && d.projects.length) {
+      d.projects.forEach(p => {
+        projList.innerHTML += `
+          <div class="project-card">
+            ${p.image_path ? `<img class="project-img" src="${p.image_path}" alt="${p.title}" onerror="this.style.display='none'">` : ''}
+            <div class="project-body">
+              <div class="project-title">${p.title || p.name || ''}</div>
+              <p class="project-desc">${p.description || ''}</p>
+              ${p.url ? `<a class="project-link" href="${p.url}" target="_blank" rel="noopener"><i data-lucide="external-link" width="11" height="11"></i>Visit</a>` : ''}
+            </div>
+          </div>`;
+      });
+      document.getElementById('section-projects').style.display = '';
+    }
+
+    // Experience
+    const expList = document.getElementById('exp-list');
+    expList.innerHTML = '';
+    if (d.experiences && d.experiences.length) {
+      d.experiences.forEach(e => {
+        expList.innerHTML += `
+          <div class="entry">
+            <div class="entry-title">${e.title || ''}</div>
+            <div class="entry-sub">${e.company || ''}${e.location ? ' &mdash; ' + e.location : ''}</div>
+            <div class="entry-dates">${formatDate(e.start_date)} &ndash; ${e.end_date ? formatDate(e.end_date) : 'Present'}</div>
+            <p class="entry-desc">${e.description || ''}</p>
+          </div>`;
+      });
+      document.getElementById('section-exp').style.display = '';
+    }
+
+    // Education
+    const eduList = document.getElementById('edu-list');
+    eduList.innerHTML = '';
+    if (d.education && d.education.length) {
+      d.education.forEach(e => {
+        eduList.innerHTML += `
+          <div class="entry">
+            <div class="entry-title">${e.degree || ''}</div>
+            <div class="entry-sub">${e.school || ''}</div>
+            <div class="entry-dates">${e.field_of_study ? e.field_of_study + ' &bull; ' : ''}${formatDate(e.start_date)} &ndash; ${e.end_date ? formatDate(e.end_date) : 'Present'}</div>
+            <p class="entry-desc">${e.description || ''}</p>
+          </div>`;
+      });
+      document.getElementById('section-edu').style.display = '';
+    }
+
+    // Socials
+    const socialMap = {
+      github:           { icon: 'github',     label: 'GitHub',        url: u => `https://github.com/${u}` },
+      gitlab:           { icon: 'gitlab',     label: 'GitLab',        url: u => `https://gitlab.com/${u}` },
+      linkedin:         { icon: 'linkedin',   label: 'LinkedIn',      url: u => `https://linkedin.com/in/${u}` },
+      twitter:          { icon: 'twitter',    label: 'Twitter',       url: u => `https://twitter.com/${u}` },
+      bluesky:          { icon: 'cloud',      label: 'Bluesky',       url: u => `https://bsky.app/profile/${u}` },
+      personal_website: { icon: 'globe',      label: 'Website',       url: u => u },
+      youtube_url:      { icon: 'youtube',    label: 'YouTube',       url: u => u },
+      stackoverflow:    { icon: 'code',       label: 'Stack Overflow',url: u => `https://stackoverflow.com/users/${u}` },
+      codepen:          { icon: 'pen-tool',   label: 'CodePen',       url: u => `https://codepen.io/${u}` },
+      dev_to:           { icon: 'file-text',  label: 'Dev.to',        url: u => `https://dev.to/${u}` },
+      hashnode:         { icon: 'hash',       label: 'Hashnode',      url: u => `https://hashnode.com/${u}` },
+      npm:              { icon: 'package',    label: 'npm',           url: u => `https://npmjs.com/~${u.replace('~','')}` },
+      product_hunt:     { icon: 'trending-up',label: 'Product Hunt',  url: u => `https://producthunt.com/@${u}` },
+      polywork:         { icon: 'layers',     label: 'Polywork',      url: u => `https://polywork.com/${u}` },
+      dribbble:         { icon: 'dribbble',   label: 'Dribbble',      url: u => `https://dribbble.com/${u}` },
+      figma:            { icon: 'figma',      label: 'Figma',         url: u => `https://figma.com/@${u}` },
+      instagram:        { icon: 'instagram',  label: 'Instagram',     url: u => `https://instagram.com/${u}` },
+    };
+
+    const socialsGrid = document.getElementById('socials-grid');
+    socialsGrid.innerHTML = '';
+    let hasSocial = false;
+    if (d.socials) {
+      Object.entries(d.socials).forEach(([key, value]) => {
+        if (!value) return;
+        const m = socialMap[key];
+        if (!m) return;
+        hasSocial = true;
+        socialsGrid.innerHTML += `
+          <a class="social-item" href="${m.url(value)}" target="_blank" rel="noopener">
+            <i data-lucide="${m.icon}" width="13" height="13" class="social-icon"></i>
+            ${m.label}
+          </a>`;
+      });
+    }
+    document.getElementById('section-socials').style.display = hasSocial ? '' : 'none';
+
+    // API count
+    if (d.api_request_count != null) {
+      document.getElementById('api-count-label').textContent = `API Dispatches: ${d.api_request_count} &bull; `;
+    }
+  }
+
+  // Enter key triggers search
+  document.getElementById('username-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') fetchProfile();
+  });
+
+  // Load default on startup
+  fetchProfile();
+</script>
+</body>
+</html>
